@@ -3,7 +3,6 @@ import { HDKey } from 'ethereum-cryptography/hdkey';
 import SimpleKeyring from '@rabby-wallet/eth-simple-keyring';
 import * as bip39 from '@scure/bip39';
 import { wordlist } from '@scure/bip39/wordlists/english';
-import * as sigUtil from 'eth-sig-util';
 import {
   bytesToHex,
   publicToAddress,
@@ -239,9 +238,7 @@ class HdKeyring extends SimpleKeyring {
     this.accounts = this.accounts.filter((acc) => acc !== address);
     this.wallets = this.wallets.filter(
       ({ publicKey }) =>
-        sigUtil
-          .normalize(this._addressFromPublicKey(publicKey))
-          .toLowerCase() !== address.toLowerCase(),
+        this._addressFromPublicKey(publicKey) !== address.toLowerCase(),
     );
   }
 
@@ -280,7 +277,7 @@ class HdKeyring extends SimpleKeyring {
 
     return Promise.resolve(
       this.wallets.map((w) => {
-        return sigUtil.normalize(this._addressFromPublicKey(w.publicKey));
+        return this._addressFromPublicKey(w.publicKey);
       }),
     );
   }
@@ -297,7 +294,7 @@ class HdKeyring extends SimpleKeyring {
     for (const key in this.wallets) {
       const wallet = this.wallets[key];
       if (
-        sigUtil.normalize(this._addressFromPublicKey(wallet.publicKey)) ===
+        this._addressFromPublicKey(wallet.publicKey) ===
         address.toLowerCase()
       ) {
         return {
@@ -317,9 +314,7 @@ class HdKeyring extends SimpleKeyring {
       publicKey: privateToPublic(child.privateKey!),
       privateKey: child.privateKey!,
     };
-    const address = sigUtil.normalize(
-      this._addressFromPublicKey(wallet.publicKey),
-    );
+    const address = this._addressFromPublicKey(wallet.publicKey);
 
     return [address, wallet];
   }
