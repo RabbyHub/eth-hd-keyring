@@ -2374,7 +2374,6 @@ var import_hdkey = require("ethereum-cryptography/hdkey");
 var import_eth_simple_keyring = __toESM(require("@rabby-wallet/eth-simple-keyring"));
 var bip39 = __toESM(require("@scure/bip39"));
 var import_english = require("@scure/bip39/wordlists/english");
-var sigUtil = __toESM(require("eth-sig-util"));
 var import_util = require("@ethereumjs/util");
 var import_slip39 = __toESM(require_slip392());
 var type = "HD Key Tree";
@@ -2549,7 +2548,7 @@ var _HdKeyring = class _HdKeyring extends import_eth_simple_keyring.default {
     delete this.accountDetails[address];
     this.accounts = this.accounts.filter((acc) => acc !== address);
     this.wallets = this.wallets.filter(
-      ({ publicKey }) => sigUtil.normalize(this._addressFromPublicKey(publicKey)).toLowerCase() !== address.toLowerCase()
+      ({ publicKey }) => this._addressFromPublicKey(publicKey) !== address.toLowerCase()
     );
   }
   __getPage(increment) {
@@ -2578,7 +2577,7 @@ var _HdKeyring = class _HdKeyring extends import_eth_simple_keyring.default {
     }
     return Promise.resolve(
       this.wallets.map((w) => {
-        return sigUtil.normalize(this._addressFromPublicKey(w.publicKey));
+        return this._addressFromPublicKey(w.publicKey);
       })
     );
   }
@@ -2591,7 +2590,7 @@ var _HdKeyring = class _HdKeyring extends import_eth_simple_keyring.default {
     }
     for (const key in this.wallets) {
       const wallet = this.wallets[key];
-      if (sigUtil.normalize(this._addressFromPublicKey(wallet.publicKey)) === address.toLowerCase()) {
+      if (this._addressFromPublicKey(wallet.publicKey) === address.toLowerCase()) {
         return {
           index: Number(key),
           hdPathType: HD_PATH_TYPE[this.hdPath],
@@ -2608,9 +2607,7 @@ var _HdKeyring = class _HdKeyring extends import_eth_simple_keyring.default {
       publicKey: (0, import_util.privateToPublic)(child.privateKey),
       privateKey: child.privateKey
     };
-    const address = sigUtil.normalize(
-      this._addressFromPublicKey(wallet.publicKey)
-    );
+    const address = this._addressFromPublicKey(wallet.publicKey);
     return [address, wallet];
   }
   _addressFromPublicKey(publicKey) {

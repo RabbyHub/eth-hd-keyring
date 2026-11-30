@@ -7,7 +7,6 @@ const {
   signTypedData,
   SignTypedDataVersion,
 } = require('@metamask/eth-sig-util');
-const ethUtil = require('ethereumjs-util');
 const newEthUtil = require('@ethereumjs/util');
 const HdKeyring = require('..').default;
 // Sample account:
@@ -452,7 +451,7 @@ describe('hd-keyring', function () {
       );
 
       assert.notEqual(address, appKeyAddress);
-      assert(ethUtil.isValidAddress(appKeyAddress));
+      assert(newEthUtil.isValidAddress(appKeyAddress));
 
       const accounts = await keyring.getAccounts();
       assert.equal(accounts[0], firstAcct);
@@ -471,14 +470,14 @@ describe('hd-keyring', function () {
         'someapp.origin.io',
       );
 
-      assert(ethUtil.isValidAddress(appKeyAddress1));
+      assert(newEthUtil.isValidAddress(appKeyAddress1));
 
       const appKeyAddress2 = await keyring.getAppKeyAddress(
         address,
         'anotherapp.origin.io',
       );
 
-      assert(ethUtil.isValidAddress(appKeyAddress2));
+      assert(newEthUtil.isValidAddress(appKeyAddress2));
 
       assert.notEqual(appKeyAddress1, appKeyAddress2);
     });
@@ -496,14 +495,14 @@ describe('hd-keyring', function () {
         'someapp.origin.io',
       );
 
-      assert(ethUtil.isValidAddress(appKeyAddress1));
+      assert(newEthUtil.isValidAddress(appKeyAddress1));
 
       const appKeyAddress2 = await keyring.getAppKeyAddress(
         address,
         'someapp.origin.io',
       );
 
-      assert(ethUtil.isValidAddress(appKeyAddress2));
+      assert(newEthUtil.isValidAddress(appKeyAddress2));
 
       assert.equal(appKeyAddress1, appKeyAddress2);
     });
